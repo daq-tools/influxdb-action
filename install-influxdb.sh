@@ -1,4 +1,6 @@
 cd /tmp
+
+# Evaluate download URL.
 if [ "$INFLUXDB_VERSION" = "latest" ];
 then
   export INFLUXDB_VERSION=$(curl --silent "https://api.github.com/repos/influxdata/influxdb/releases" | jq -r '. | sort_by(.tag_name) | reverse[] | .tag_name' | sed -e 's/v//g' | head -n 1)
@@ -9,14 +11,20 @@ then
 else
   export INFLUXDB_DOWNLOAD_PATH="https://dl.influxdata.com/influxdb/releases"
 fi
-wget -q $INFLUXDB_DOWNLOAD_PATH/influxdb2-$INFLUXDB_VERSION-linux-amd64.tar.gz
-tar xvfz influxdb2-$INFLUXDB_VERSION-linux-amd64.tar.gz
-sudo cp influxdb2-$INFLUXDB_VERSION-linux-amd64/influxd /usr/local/bin/
-rm -r influxdb2-$INFLUXDB_VERSION-linux-amd64/
 
-wget -q $INFLUXDB_DOWNLOAD_PATH/influxdb2-client-$INFLUXDB_VERSION-linux-amd64.tar.gz
-tar xvfz influxdb2-client-$INFLUXDB_VERSION-linux-amd64.tar.gz
-sudo cp influxdb2-client-$INFLUXDB_VERSION-linux-amd64/influx /usr/local/bin/
-rm -r influxdb2-client-$INFLUXDB_VERSION-linux-amd64/
+# Compute platform identifier.
+platform="linux-$(dpkg --print-architecture)"
+
+# Install server.
+wget -q $INFLUXDB_DOWNLOAD_PATH/influxdb2-$INFLUXDB_VERSION-${platform}.tar.gz
+tar xvfz influxdb2-$INFLUXDB_VERSION-${platform}.tar.gz
+sudo cp influxdb2-$INFLUXDB_VERSION-${platform}/influxd /usr/local/bin/
+rm -r influxdb2-$INFLUXDB_VERSION-${platform}/
+
+# Install client.
+wget -q $INFLUXDB_DOWNLOAD_PATH/influxdb2-client-$INFLUXDB_VERSION-${platform}.tar.gz
+tar xvfz influxdb2-client-$INFLUXDB_VERSION-${platform}.tar.gz
+sudo cp influxdb2-client-$INFLUXDB_VERSION-${platform}/influx /usr/local/bin/
+rm -r influxdb2-client-$INFLUXDB_VERSION-${platform}/
 
 cd -
